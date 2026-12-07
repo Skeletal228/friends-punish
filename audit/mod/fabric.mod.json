@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "friends_audit",
+  "version": "1.0.0",
+  "name": "Audit",
+  "environment": "client",
+  "entrypoints": { "preLaunch": ["audit.Audit"] }
+}

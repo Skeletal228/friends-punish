@@ -1,0 +1,86 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version '1.18-SNAPSHOT'
+	id 'maven-publish'
+}
+
+version = project.version
+group = project.group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	maven { url = 'https://maven.wispforest.io/releases/' }
+	// owo 0.13 тянет kdl4j с JitPack (com.github.kdl-org:kdl4j)
+	maven {
+		name = 'JitPack'
+		url = 'https://jitpack.io'
+		content { includeGroup 'com.github.kdl-org' }
+	}
+}
+
+// owo-lib поставляется с вложенными библиотеками в META-INF/jars.
+// Для компиляции и annotation processor извлекаем их в build/, но не
+// включаем повторно в итоговый JAR мода: Fabric загрузит их из owo-lib.
+def owoLib = file('libs/owo-lib-0.13.1+26.3.jar')
+def owoNestedDir = layout.buildDirectory.dir('owo-nested-jars')
+def extractOwoNestedJars = tasks.register('extractOwoNestedJars', Copy) {
+	from(zipTree(owoLib)) {
+		include 'META-INF/jars/*.jar'
+		eachFile { details -> details.path = details.name }
+		includeEmptyDirs = false
+	}
+	into(owoNestedDir)
+}
+
+loom {
+	splitEnvironmentSourceSets()
+	mods {
+		"friends_punish" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation files("libs/owo-lib-0.13.1+26.3.jar")
+	clientImplementation files("libs/owo-lib-0.13.1+26.3.jar")
+	annotationProcessor files("libs/owo-lib-0.13.1+26.3.jar")
+	clientAnnotationProcessor files("libs/owo-lib-0.13.1+26.3.jar")
+	// Классы Jankson/Endec/KDL нужны generated config wrapper и owo annotation processor.
+	implementation fileTree(dir: "${buildDir}/owo-nested-jars", include: ["*.jar"])
+	clientImplementation fileTree(dir: "${buildDir}/owo-nested-jars", include: ["*.jar"])
+	annotationProcessor fileTree(dir: "${buildDir}/owo-nested-jars", include: ["*.jar"])
+	clientAnnotationProcessor fileTree(dir: "${buildDir}/owo-nested-jars", include: ["*.jar"])
+}
+
+processResources {
+	def v = project.version
+	inputs.property "version", v
+	filesMatching("fabric.mod.json") {
+		expand "version": v
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	dependsOn extractOwoNestedJars
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from("LICENSE") {
+		rename { "${it}_${project.archives_base_name}" }
+	}
+}

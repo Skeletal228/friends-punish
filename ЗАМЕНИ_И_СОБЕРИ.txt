@@ -1,0 +1,27 @@
+СБОРКА FRIENDS PUNISH 2.1.0 ИЗ ИСХОДНИКОВ
+
+Требования:
+- JDK 25 (не JDK 21);
+- интернет для первоначальной загрузки Gradle и зависимостей Fabric;
+- Minecraft/Fabric 26.3 для последующей проверки в игре.
+
+Шаги на Windows:
+1. Распакуй проект в отдельную папку.
+2. Открой командную строку в этой папке.
+3. Убедись, что Java 25 доступна: java -version
+4. Выполни:
+      gradlew.bat --stop
+      gradlew.bat clean build
+5. Открой папку build\libs.
+6. Ожидаемый JAR: friends-punish-2.1.0.jar. Не используй -sources.jar.
+
+На Linux/macOS:
+      chmod +x gradlew
+      ./gradlew clean build
+
+Библиотека libs/owo-lib-0.13.1+26.3.jar нужна проекту для компиляции и генерации
+owo-config wrapper. Для запуска собранного мода сам owo-lib также должен находиться
+в папке mods игры.
+
+Если сборка завершается ошибкой, сохрани полный текст вывода Gradle. Для компиляции
+обязательно используй JDK 25: Minecraft 26.3 и owo-lib 0.13.1+26.3 требуют Java 25.

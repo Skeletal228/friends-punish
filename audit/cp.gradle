@@ -1,0 +1,9 @@
+allprojects {
+    afterEvaluate { p ->
+        p.tasks.register('printClientCp') {
+            doLast {
+                new File('/tmp/client-runtime-cp.txt').text = p.sourceSets.client.runtimeClasspath.files.join('\n') + '\n'
+            }
+        }
+    }
+}

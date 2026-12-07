@@ -1,0 +1,27 @@
+ИСПРАВЛЕНИЕ ОШИБКИ КОМПИЛЯЦИИ
+
+Файл:
+src/client/java/net/favouritefriends/punish/PunishScreen.java
+
+В методе extrasOf(...) исправлена проверка списка:
+
+Было:
+    if (!out.length() == 0) return out;
+
+Стало:
+    if (!out.isEmpty()) return out;
+
+Причина:
+`out` имеет тип ArrayList<PunishAction>. У ArrayList нет метода length();
+для проверки наличия элементов используется isEmpty() (или size()).
+
+Проверка:
+- Изменение проверено по исходному файлу.
+- В проекте не осталось аналогичных конструкций вида !list.length()/size() == 0.
+- Полная сборка Minecraft-мода в среде подготовки архива не выполнялась.
+
+Сборка в Windows CMD (из корня проекта):
+    gradlew.bat clean jar
+
+Ожидаемый JAR:
+    build\libs\friends-punish-2.1.0.jar
